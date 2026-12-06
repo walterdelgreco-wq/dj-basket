@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>DJ Basket Soundboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14233a,#070b12);color:#fff;font-family:system-ui,-apple-system,sans-serif}main{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}header{text-align:center;padding:10px 0 18px}h1{font-size:30px;margin:0;letter-spacing:1px}header p{color:#b9c7dc;margin:7px 0 0}#status{background:#1b2940;border:1px solid #405572;border-radius:12px;padding:12px;text-align:center;color:#d5e0ef;font-size:13px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pad{min-height:116px;border:1px solid #526782;border-radius:18px;padding:14px 8px;color:white;font:750 15px system-ui;box-shadow:0 5px 0 #070b12;background:linear-gradient(145deg,#304967,#1a2940);touch-action:manipulation}.pad:active{transform:translateY(3px);filter:brightness(1.25)}.emoji{display:block;font-size:28px;margin-bottom:6px}.pad small{display:block;font-size:11px;color:#d0d9e7;font-weight:500;margin-top:5px}.gold{background:linear-gradient(145deg,#93651d,#563b12);border-color:#c9953d}.red{background:linear-gradient(145deg,#912d3b,#501923);border-color:#c95060}.teal{background:linear-gradient(145deg,#176c70,#104248);border-color:#39a4a7}.controls{display:flex;gap:10px;margin:16px 0}.controls button{flex:1;background:#202f45;color:white;border:1px solid #526782;border-radius:12px;padding:14px;font-weight:700}.note{font-size:12px;line-height:1.5;color:#aebbd0}@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><main><header><h1>🏀 DJ BASKET</h1><p>Jingle e stacchetti da palazzetto</p></header><div id="status">Tocca un pulsante per attivare l'audio.</div><section class="grid">
+<button class="pad gold" data-s="organ"><span class="emoji">🎹</span>ORGANO CLASSICO<small>riff da palazzetto</small></button>
+<button class="pad" data-s="charge"><span class="emoji">📣</span>CHARGE!<small>carica il pubblico</small></button>
+<button class="pad red" data-s="count"><span class="emoji">🔟</span>ULTIMI 10 SECONDI<small>countdown musicale</small></button>
+<button class="pad teal" data-s="defense"><span class="emoji">🛡️</span>DEFENSE!<small>ritmo da tribuna</small></button>
+<button class="pad gold" data-s="win"><span class="emoji">🏆</span>CANESTRO / VITTORIA<small>fanfara breve</small></button>
+<button class="pad" data-s="timeout"><span class="emoji">⏸️</span>TIMEOUT<small>stacchetto funky</small></button>
+<button class="pad red" data-s="suspense"><span class="emoji">⚡</span>SUSPENSE<small>crescendo pre-azione</small></button>
+<button class="pad teal" data-s="three"><span class="emoji">3️⃣</span>THREE!<small>jingle da tiro da tre</small></button>
+<button class="pad" data-s="clap"><span class="emoji">👏</span>CLAP CLAP<small>ritmo di applausi</small></button></section>
+<div class="controls"><button id="stop">■ STOP</button><button id="vol">🔊 VOLUME 80%</button></div><p class="note">Versione iniziale: jingle originali generati elettronicamente, non registrazioni NBA o campionamenti d'organo autentici. La versione con veri stacchetti musicali richiederà file audio con licenza. Su iPhone premi un pulsante per sbloccare l'audio.</p></main>
+<script>
+(()=>{let ac=null,master=null,vol=.8,playing=[];const status=document.querySelector('#status');
+function init(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}
+function stop(){playing.forEach(n=>{try{n.stop()}catch(e){}});playing=[]}
+function note(f,t,d=.28,g=.12,type='triangle'){let o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+.02);a.gain.setValueAtTime(g,t+d-.05);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(master);o.start(t);o.stop(t+d+.02);playing.push(o)}
+function chord(ns,t,d=.3,g=.1,type='triangle'){ns.forEach(f=>note(f,t,d,g,type))}
+function kick(t){let o=ac.createOscillator(),a=ac.createGain();o.type='sine';o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);a.gain.setValueAtTime(.22,t);a.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(a);a.connect(master);o.start(t);o.stop(t+.18);playing.push(o)}
+function hiss(t){let b=ac.createBuffer(1,ac.sampleRate*.09,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;let s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=1800;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);s.connect(f);f.connect(g);g.connect(master);s.start(t);playing.push(s)}
+function play(id){init();stop();let t=ac.currentTime+.04;let sets={organ:[[392,494,587],[392,494,587],[440,554,659],[392,494,587]],charge:[[523,659,784],[587,740,880],[659,831,988]],win:[[523,659,784],[659,831,988],[784,988,1175],[1047,1319,1568]],timeout:[[392,494,587],[349,440,523],[392,494,587],[440,554,659]],three:[[523,659,784],[523,659,784],[784,988,1175]]};
+if(sets[id]){sets[id].forEach((c,i)=>{chord(c,t+i*.22,.3,.095,id==='organ'?'sawtooth':'triangle');if(i%2===0)kick(t+i*.22)});if(id==='organ'){chord([784,988,1175],t+.9,.5,.09,'sawtooth');chord([659,831,988],t+1.4,.5,.09,'sawtooth')}}
+if(id==='defense'){for(let i=0;i<8;i++){kick(t+i*.24);chord(i%2?[392,494,587]:[349,440,523],t+i*.24,.15,.08)}}
+if(id==='count'){for(let i=0;i<10;i++){let x=t+i*.72;note(i<5?440:i<8?523:i===8?659:784,x,.32,.13);kick(x);if(i===9)chord([784,988,1175],x+.3,.5,.12)}}
+if(id==='suspense'){for(let i=0;i<16;i++){let x=t+i*.12;note(220+i*22,x,.16,.05+i*.004,'sawtooth');if(i%2===0)kick(x)}chord([784,988,1175],t+2,.65,.13)}
+if(id==='clap'){for(let i=0;i<8;i++){hiss(t+i*.25);if(i%2===0)kick(t+i*.25)}}
+status.textContent='In riproduzione: '+({organ:'Organo classico',charge:'Charge!',count:'Ultimi 10 secondi',defense:'Defense!',win:'Canestro / vittoria',timeout:'Timeout',suspense:'Suspense',three:'Three!',clap:'Clap clap'}[id]||id)}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>play(b.dataset.s)));
+document.querySelector('#stop').onclick=()=>{stop();status.textContent='Stop · pronto'};
+document.querySelector('#vol').onclick=()=>{vol=vol===.8?1:vol===1?.45:.8;if(master)master.gain.setTargetAtTime(vol,ac.currentTime,.03);document.querySelector('#vol').textContent='🔊 VOLUME '+Math.round(vol*100)+'%'};
+})();
+</script></body></html>
